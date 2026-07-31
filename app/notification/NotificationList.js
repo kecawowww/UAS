@@ -13,6 +13,15 @@ const TYPE_STYLE = {
   pengingat: { bg: "var(--peach-soft)", iconBg: "var(--peach-soft)", stroke: "var(--peach)", badgeBg: "var(--peach-soft)", badgeText: "var(--peach-text)", badgeLabel: "Pengingat", icon: "bell" },
 };
 
+// Tabel notifications tidak punya kolom "type", jadi jenisnya ditebak dari judul
+function inferType(title = "") {
+  const t = title.toLowerCase();
+  if (t.includes("klaim baru")) return "klaim";
+  if (t.includes("dilihat")) return "dilihat";
+  if (t.includes("berhasil") || t.includes("diperbarui") || t.includes("disetujui") || t.includes("accepted")) return "sukses";
+  return "pengingat";
+}
+
 function timeAgo(iso) {
   const diffMs = Date.now() - new Date(iso).getTime();
   const min = Math.floor(diffMs / 60000);
@@ -106,17 +115,17 @@ export default function NotificationList({ notifications }) {
         </div>
       ) : (
         <div className="space-y-3">
-          {filtered.map((n) => {
-            const s = TYPE_STYLE[n.type] || TYPE_STYLE.pengingat;
+          {filtered.map((n, idx) => {
+            const s = TYPE_STYLE[inferType(n.title)] || TYPE_STYLE.pengingat;
             return (
               <button
                 key={n.id}
                 onClick={() => handleOpen(n)}
-                className="w-full text-left flex items-center gap-4 rounded-2xl border p-4 transition-shadow hover:shadow-md"
-                style={{ borderColor: "var(--border)", background: "var(--surface)" }}
+                className="notif-card w-full text-left flex items-center gap-4 rounded-2xl border p-4 hover:shadow-md"
+                style={{ borderColor: "var(--border)", background: "var(--surface)", animationDelay: `${idx * 60}ms` }}
               >
-                <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: n.is_read ? "transparent" : "var(--peach)" }} />
-                <NotifIcon type={n.type} />
+                <span className={`w-2 h-2 rounded-full flex-shrink-0 ${!n.is_read ? "notif-dot-unread" : ""}`} style={{ background: n.is_read ? "transparent" : "var(--peach)" }} />
+                <NotifIcon type={inferType(n.title)} />
 
                 <div className="flex-1 min-w-0">
                   <h3 className="font-display font-semibold" style={{ color: "var(--ink)" }}>{n.title}</h3>
@@ -131,7 +140,7 @@ export default function NotificationList({ notifications }) {
                 </div>
 
                 <span className="text-xs px-3 py-1 rounded-full flex-shrink-0" style={{ background: s.badgeBg, color: s.badgeText }}>
-                  {n.badge_label || s.badgeLabel}
+                  {s.badgeLabel}
                 </span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-soft)" strokeWidth="2" className="flex-shrink-0">
                   <polyline points="9 6 15 12 9 18" />

@@ -178,3 +178,177 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .spider-drop { animation: none; }
 }
+
+/* ===== Polish tampilan notifikasi ===== */
+.notif-card {
+  animation: notifIn 0.4s ease-out backwards;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.notif-card:hover {
+  transform: translateY(-2px);
+}
+@keyframes notifIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.notif-dot-unread {
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,138,101,0.5); }
+  50%      { box-shadow: 0 0 0 5px rgba(255,138,101,0); }
+}
+
+.notif-header-glow {
+  background: radial-gradient(circle at top left, var(--sage-soft), transparent 60%),
+              radial-gradient(circle at top right, var(--peach-soft), transparent 55%);
+}
+
+.notif-icon-wiggle:hover svg {
+  animation: iconWiggle 0.5s ease-in-out;
+}
+@keyframes iconWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notif-card, .notif-dot-unread, .notif-icon-wiggle:hover svg { animation: none; }
+}
+
+/* ===== Mobile responsive base ===== */
+@media (max-width: 767px) {
+  .notif-header-glow { border-radius: 1rem; padding: 1rem; }
+  h1.font-display { font-size: 1.4rem !important; }
+}
+
+/* Navbar: scrollable horizontal di layar kecil biar semua menu tetap muncul */
+nav {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+nav::-webkit-scrollbar { display: none; }
+
+@media (max-width: 640px) {
+  .notif-card { flex-wrap: wrap; }
+}
+
+/* ===== Navbar ===== */
+.nav-link {
+  position: relative;
+  padding-bottom: 4px;
+  transition: color 0.2s ease;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sage);
+  transition: width 0.25s ease;
+}
+.nav-link:hover::after {
+  width: 100%;
+}
+.nav-link.active::after {
+  width: 100%;
+}
+
+.nav-logo-tag {
+  transition: transform 0.35s ease;
+}
+.nav-logo:hover .nav-logo-tag {
+  transform: rotate(-18deg) translateY(-2px);
+}
+
+.bell-shake {
+  animation: bellShake 0.6s ease-in-out;
+}
+@keyframes bellShake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-12deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-8deg); }
+  80% { transform: rotate(6deg); }
+}
+
+.avatar-ring {
+  transition: box-shadow 0.25s ease;
+}
+.avatar-ring:hover {
+  box-shadow: 0 0 0 3px var(--sage-soft);
+}
+
+.theme-toggle {
+  transition: transform 0.4s ease, background 0.2s ease;
+}
+.theme-toggle:hover {
+  transform: rotate(20deg);
+}
+
+/* ===== Beranda ===== */
+.hero-fade-up {
+  animation: fadeUp 0.6s ease-out both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.report-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.report-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 30px -12px rgba(0,0,0,0.18);
+}
+.report-card img {
+  transition: transform 0.4s ease;
+}
+.report-card:hover img {
+  transform: scale(1.06);
+}
+
+.search-btn {
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.search-btn:active {
+  transform: scale(0.96);
+}
+
+.stat-pill {
+  transition: transform 0.2s ease;
+}
+.stat-pill:hover {
+  transform: translateY(-2px);
+}
+
+.decor-spin-slow {
+  animation: spinSlow 30s linear infinite;
+}
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fade-up, .report-card, .report-card img, .decor-spin-slow, .bell-shake {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ===== Nav pill buttons ===== */
+.nav-pill {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.nav-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px -8px rgba(0,0,0,0.18);
+}

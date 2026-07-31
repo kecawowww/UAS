@@ -9,18 +9,18 @@ export default async function NotificationPage() {
 
   const { data: notifications } = await supabase
     .from("notifications")
-    .select("id, type, title, message, badge_label, link, is_read, created_at")
+    .select("id, title, message, link, is_read, created_at")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
   return (
-    <main className="relative p-6 max-w-4xl mx-auto w-full">
+    <main className="relative p-6 max-w-4xl mx-auto w-full notif-header-glow rounded-3xl">
       <LeafClusterBottomLeft className="absolute -left-10 bottom-0 hidden md:block opacity-70 decor-visible pointer-events-none z-0 decor-float-slow" />
       <PaperPlane className="absolute -right-2 top-2 hidden md:block decor-visible pointer-events-none z-0 decor-float decor-delay-2" />
 
       <div className="relative z-10 flex items-center justify-between flex-wrap gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <BellSparkle className="decor-visible" />
+          <BellSparkle className="decor-visible notif-icon-wiggle" />
           <div>
             <h1 className="font-display text-2xl md:text-3xl font-bold" style={{ color: "var(--ink)" }}>
               Notifikasi

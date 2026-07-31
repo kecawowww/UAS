@@ -10,10 +10,10 @@ export function LeafCluster({ className = "" }) {
 
 export function LeafClusterBottomLeft({ className = "" }) {
   return (
-    <svg className={className} width="120" height="180" viewBox="0 0 120 180" fill="none">
-      <path d="M10 170c-4-30 6-60 30-78-2 26-4 52-30 78z" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="1" opacity="0.6" />
-      <path d="M6 150c-6-24 2-46 22-60 0 20-2 40-22 60z" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="1" opacity="0.5" />
-      <path d="M4 128c-4-16 2-30 16-40 0 14-2 28-16 40z" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="1" opacity="0.4" />
+    <svg className={className} width="90" height="90" viewBox="0 0 90 90" fill="none" style={{ transform: "scaleX(-1)" }}>
+      <path d="M70 10c10 8 12 24 4 34-8-10-14-24-4-34z" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="1" opacity="0.7" />
+      <path d="M78 28c8 10 6 26-4 32-6-12-8-24 4-32z" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="1" opacity="0.6" />
+      <path d="M60 4c8 6 10 18 2 26-6-8-10-18-2-26z" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="1" opacity="0.5" />
     </svg>
   );
 }
@@ -30,12 +30,12 @@ export function FootprintDuo({ className = "" }) {
 
 export function FootprintTrail({ className = "" }) {
   return (
-    <svg className={className} width="220" height="60" viewBox="0 0 220 60" fill="none">
-      <ellipse cx="14" cy="46" rx="8" ry="11" fill="var(--sage-soft)" opacity="0.6" />
-      <ellipse cx="42" cy="26" rx="8" ry="11" fill="var(--sage-soft)" opacity="0.55" />
-      <ellipse cx="72" cy="42" rx="8" ry="11" fill="var(--sage-soft)" opacity="0.5" />
-      <ellipse cx="102" cy="22" rx="8" ry="11" fill="var(--sage-soft)" opacity="0.45" />
-      <ellipse cx="132" cy="40" rx="8" ry="11" fill="var(--sage-soft)" opacity="0.4" />
+    <svg className={className} width="120" height="50" viewBox="0 0 120 50" fill="none">
+      <ellipse cx="8" cy="30" rx="6" ry="9" fill="var(--sage-soft)" opacity="0.7" transform="rotate(-15 8 30)" />
+      <ellipse cx="30" cy="14" rx="6" ry="9" fill="var(--sage-soft)" opacity="0.6" transform="rotate(15 30 14)" />
+      <ellipse cx="55" cy="30" rx="6" ry="9" fill="var(--sage-soft)" opacity="0.5" transform="rotate(-15 55 30)" />
+      <ellipse cx="78" cy="14" rx="6" ry="9" fill="var(--sage-soft)" opacity="0.4" transform="rotate(15 78 14)" />
+      <ellipse cx="102" cy="30" rx="6" ry="9" fill="var(--sage-soft)" opacity="0.3" transform="rotate(-15 102 30)" />
     </svg>
   );
 }
@@ -56,6 +56,22 @@ export function BoxHeart({ className = "" }) {
       <path d="M14 34v22l26 10 26-10V34" fill="var(--peach-soft)" stroke="var(--peach)" strokeWidth="1.2" opacity="0.8" />
       <path d="M40 24l0 42" stroke="var(--peach)" strokeWidth="1" opacity="0.5" />
       <path d="M36 12c-4-6-14-3-13 4 1 6 13 12 13 12s12-6 13-12c1-7-9-10-13-4z" fill="#F3B0BE" stroke="#D98098" strokeWidth="1" />
+    </svg>
+  );
+}
+
+export function BoxHeartSmall({ className = "" }) {
+  return (
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="#F3B0BE" stroke="#D98098" strokeWidth="1.2">
+      <path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z" />
+    </svg>
+  );
+}
+
+export function HeartOutline({ className = "" }) {
+  return (
+    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--peach)" strokeWidth="1.8">
+      <path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z" />
     </svg>
   );
 }
@@ -84,10 +100,21 @@ export function PaperPlane({ className = "" }) {
   );
 }
 
-export function HeartOutline({ className = "" }) {
+export function PaperPlaneCircle({ className = "" }) {
   return (
-    <svg className={className} width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--clay)" strokeWidth="1.6" opacity="0.6">
-      <path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z" />
+    <div className={className} style={{ width: 56, height: 56, borderRadius: "9999px", background: "var(--peach-soft)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--peach)" strokeWidth="2">
+        <line x1="22" y1="2" x2="11" y2="13" strokeLinecap="round" />
+        <polygon points="22 2 15 22 11 13 2 9 22 2" />
+      </svg>
+    </div>
+  );
+}
+
+export function SparkleDot({ className = "" }) {
+  return (
+    <svg className={className} width="16" height="16" viewBox="0 0 16 16" fill="var(--gold)">
+      <path d="M8 0l1.8 5.2L16 8l-6.2 2.8L8 16l-1.8-5.2L0 8l6.2-2.8z" />
     </svg>
   );
 }

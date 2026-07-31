@@ -71,7 +71,13 @@ export default function EditForm({ report }) {
 
     if (newUrls.length > 0) {
       const rows = newUrls.map((url) => ({ report_id: report.id, image_url: url }));
-      await supabase.from("report_images").insert(rows);
+      const { error: imagesError } = await supabase.from("report_images").insert(rows);
+      if (imagesError) {
+        console.error("Gagal simpan report_images:", imagesError);
+        setError("Gagal menyimpan foto baru: " + imagesError.message);
+        setLoading(false);
+        return;
+      }
     }
 
     setLoading(false);

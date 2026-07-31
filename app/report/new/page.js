@@ -71,18 +71,30 @@ export default function NewReportPage() {
     setSubmitting(true);
 
     const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      setError("Kamu harus login terlebih dahulu.");
+      setSubmitting(false);
+      return;
+    }
 
-    let imageUrl = null;
-    if (files[0]) {
-      const ext = files[0].name.split(".").pop();
-      const fileName = `${user.id}-${Date.now()}.${ext}`;
+    const uploadedUrls = [];
+    for (const file of files) {
+      const ext = file.name.split(".").pop();
+      const fileName = `${user.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
       const { error: uploadErr } = await supabase.storage
-        .from("reports")
-        .upload(fileName, files[0]);
-      if (!uploadErr) {
-        const { data } = supabase.storage.from("reports").getPublicUrl(fileName);
-        imageUrl = data.publicUrl;
+        .from("report-images")
+        .upload(fileName, file);
+
+      if (uploadErr) {
+        console.error("Upload gagal:", uploadErr);
+        setError("Gagal upload foto (" + file.name + "): " + uploadErr.message);
+        setSubmitting(false);
+        return;
       }
+
+      const { data: publicUrlData } = supabase.storage.from("report-images").getPublicUrl(fileName);
+      uploadedUrls.push(publicUrlData.publicUrl);
     }
 
     const { data: inserted, error: insertErr } = await supabase
@@ -94,19 +106,30 @@ export default function NewReportPage() {
         category,
         location: location.trim(),
         description: description.trim(),
-        image_url: imageUrl,
+        image_url: uploadedUrls[0] || null,
         status: "open",
       })
       .select()
       .single();
 
-    setSubmitting(false);
-
     if (insertErr) {
       setError(insertErr.message);
+      setSubmitting(false);
       return;
     }
 
+    if (uploadedUrls.length > 0) {
+      const rows = uploadedUrls.map((url) => ({ report_id: inserted.id, image_url: url }));
+      const { error: imagesErr } = await supabase.from("report_images").insert(rows);
+      if (imagesErr) {
+        console.error("Gagal simpan report_images:", imagesErr);
+        setError("Laporan tersimpan, tapi sebagian foto gagal disimpan: " + imagesErr.message);
+        setSubmitting(false);
+        return;
+      }
+    }
+
+    setSubmitting(false);
     router.push(`/report/${inserted.id}`);
   }
 
@@ -281,7 +304,7 @@ export default function NewReportPage() {
                     className="absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center text-xs text-white"
                     style={{ background: "rgba(0,0,0,0.5)" }}
                   >
-                    ÃƒÆ’Ã¢â‚¬â€
+                    &times;
                   </button>
                 </div>
               ))}
@@ -289,73 +312,43 @@ export default function NewReportPage() {
           )}
         </div>
 
-        {/* Submit */}
         <button
           type="submit"
           disabled={submitting}
-          className="w-full flex items-center justify-center gap-2 text-white text-sm font-medium py-3.5 rounded-xl disabled:opacity-60"
-          style={{ background: "linear-gradient(90deg, var(--sage) 0%, #A9C08C 100%)" }}
+          className="w-full py-3 rounded-xl font-medium text-white transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+          style={{ background: "var(--sage)" }}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13" />
-            <polygon points="22 2 15 22 11 13 2 9 22 2" />
-          </svg>
-          {submitting ? "Mengirim..." : "Kirim Laporan"}
+          {submitting ? "Menyimpan..." : "Kirim Laporan"}
         </button>
-
-        <p className="text-xs text-center flex items-center justify-center gap-1" style={{ color: "var(--ink-soft)" }}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--peach)" strokeWidth="2">
-            <rect x="4" y="11" width="16" height="9" rx="2" />
-            <path d="M8 11V7a4 4 0 018 0v4" />
-          </svg>
-          Laporan kamu aman dan hanya digunakan untuk membantu menemukan barang.
-        </p>
       </form>
-
-      {/* Banner bawah */}
-      <div
-        className="relative overflow-hidden rounded-2xl mt-8 py-8 px-6 flex items-center justify-center gap-4 text-center"
-        style={{ background: "var(--sage-soft)" }}
-      >
-        <BoxHeartSmall className="hidden sm:block" />
-        <p className="font-display text-base font-medium" style={{ color: "var(--ink)" }}>
-          Barang bisa hilang,<br className="sm:hidden" /> tapi kebaikan bisa menemukan jalan pulang.
-        </p>
-        <svg width="20" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--clay)" strokeWidth="1.6" className="hidden sm:block" opacity="0.7">
-          <path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z" />
-        </svg>
-      </div>
     </main>
-  );
-}
-
-function ChevronDown() {
-  return (
-    <svg
-      width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-soft)" strokeWidth="2"
-      className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-    >
-      <polyline points="6 9 12 15 18 9" />
-    </svg>
   );
 }
 
 function FieldLabel({ icon, text }) {
   const icons = {
-    doc: <><path d="M14 3v4a1 1 0 001 1h4" /><path d="M17 21H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z" /></>,
+    doc: <><path d="M14 2v5a1 1 0 001 1h5" /><path d="M17 21H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z" /></>,
     pencil: <><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" /><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z" /></>,
     grid: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>,
     pin: <><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" /></>,
-    "doc-lines": <><path d="M14 3v4a1 1 0 001 1h4" /><path d="M17 21H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="13" y2="17" /></>,
+    "doc-lines": <><path d="M14 2v5a1 1 0 001 1h5" /><path d="M17 21H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="13" y2="17" /></>,
     camera: <><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" /><circle cx="12" cy="13" r="4" /></>,
   };
-
   return (
     <div className="flex items-center gap-2 mb-2">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         {icons[icon]}
       </svg>
       <label className="text-sm font-medium" style={{ color: "var(--ink)" }}>{text}</label>
     </div>
+  );
+}
+
+function ChevronDown() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-soft)" strokeWidth="2"
+      className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
   );
 }
